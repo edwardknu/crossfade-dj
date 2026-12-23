@@ -2,7 +2,7 @@
 
 A two-deck DJ practice setup that runs in the browser. Load your own songs, mix them on a working drawing of a real DJ board, and use an iPad or phone as the controls. Music stays on your device: there is no account, cloud or subscription.
 
-**[Open Crossfade in your browser](https://edwardknu.github.io/crossfade-dj/)**, nothing to install. Your songs stay in your own browser and are never uploaded. Using an iPad or phone as the controls needs the copy [on your own computer](#run-it-on-this-computer).
+**[Open Crossfade in your browser](https://edwardknu.github.io/crossfade-dj/)**, nothing to install. Your songs stay in your own browser and are never uploaded. An iPad or phone can be the controls there too, also with nothing to install.
 
 ![The board](docs/board.png)
 
@@ -50,15 +50,29 @@ An iPad shows the whole board. A phone shows deck 1, the mixer or deck 2, one at
 
 **Touch a knob and swipe right to turn it up or left to turn it down.** Tap it twice to put it back. The BROWSER knob works the same way: right is the next song.
 
+This works the same on the website and in your own copy, but the two are connected differently:
+
+| | Website | Your own copy |
+| --- | --- | --- |
+| How they meet | An encrypted note through public relay servers (Nostr), then a direct connection (WebRTC) | Your own computer passes everything along |
+| Needs internet | To connect, not after that | No |
+| Encrypted | Yes | No, so use it on a network you trust |
+| Screen stays on | Yes, where the device allows it | No, change Auto-Lock |
+
+On the website, the relays see that two internet addresses are talking, but not the code, the controls or your music. A public address-lookup server (STUN, from Cloudflare or Google) also sees the addresses.
+
 If it does not work:
 
-- **The page doesn't open:** when Windows asks about Node.js, choose Allow. If the computer has several addresses, press **Try another address**. Guest Wi-Fi often keeps devices apart, so use the normal one.
+- **"The network keeps the two apart":** put both on the same Wi-Fi, not a guest network, and turn off any VPN.
+- **The page doesn't open (own copy):** when Windows asks about Node.js, choose Allow. If the computer has several addresses, press **Try another address**. Guest Wi-Fi often keeps devices apart, so use the normal one.
 - **The screen goes dark:** on the device, open Settings, Display & Brightness, Auto-Lock.
 - **It says it lost the computer:** it reconnects by itself. Anything held down is let go; the music goes on.
 
-Anyone on your network who has the link can use your decks, and the connection is not encrypted. **Make a new code** locks out devices used before, and **Turn off** closes the link. The rest of the app is not reachable from the network.
+Anyone who has the link can use your decks; for your own copy they also have to be on your network. **Make a new code** locks out devices used before, and **Turn off** closes the link. The rest of the app is not reachable from the network.
 
 ## Run it on an iPad without the computer
+
+**Easiest:** open [the website](https://edwardknu.github.io/crossfade-dj/) on the iPad. The rest of this part is for running your own copy there.
 
 Browsers only allow this kind of audio on a secure (https) address, so plain `http://192.168...` will not work.
 

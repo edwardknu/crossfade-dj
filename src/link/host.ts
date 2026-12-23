@@ -4,29 +4,33 @@ import { runHere, type Call } from '../state/actions'
 import { engine } from '../state/audio'
 import { calmly } from '../state/calm'
 import { get, set, toast, useStore, type DeckState, type State } from '../state/store'
+import { CODE_LENGTH, DirectHost, onWebsite, type Line } from './direct'
 import { allowed, LINK_VERSION, packStatus, type Down, type Sent, type Turn, type Up } from './protocol'
 
 /**
  * The computer's end of the link. A small relay beside the dev server passes messages between this page and the
  * devices. This page carries out what they touch and sends back what they need to draw.
  */
-let ws: WebSocket | null = null
+let ws: Line | null = null
 let retry: ReturnType<typeof setTimeout> | undefined
 let wanted = false
 
 const patch = (p: Partial<State['link']>) => set((s) => ({ link: { ...s.link, ...p } }))
 
+/** The relays on the internet can be watched by others, so a code used there is too long to guess. */
+const codeLength = () => (onWebsite() ? CODE_LENGTH : 8)
 /** Readable letters and digits only: no 0/O, 1/I/L. */
 function newCode() {
   const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
   let out = ''
-  while (out.length < 8) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < abc.length * 8 && out.length < 8) out += abc[b % abc.length]
+  const length = codeLength()
+  while (out.length < length) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < abc.length * 8 && out.length < length) out += abc[b % abc.length]
   return out
 }
 const CODE = 'crossfade-dj.link'
 function code(fresh = false) {
   let c = fresh ? null : localStorage.getItem(CODE)
-  if (!c || !/^[A-Z2-9]{8}$/.test(c)) localStorage.setItem(CODE, (c = newCode()))
+  if (!c || !/^[A-Z2-9]+$/.test(c) || c.length !== codeLength()) localStorage.setItem(CODE, (c = newCode()))
   return c
 }
 
@@ -56,7 +60,7 @@ export function resumeLink() {
 
 function connect() {
   let opened = false
-  const w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/__link`)
+  const w: Line = onWebsite() ? new DirectHost() : (new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/__link`) as unknown as Line)
   ws = w
   w.onopen = () => w.send(JSON.stringify({ t: 'open', code: get().link.code }))
   w.onclose = () => {
@@ -72,7 +76,7 @@ function connect() {
     patch({ devices: [] })
     retry = setTimeout(connect, 1000)
   }
-  w.onmessage = (e: MessageEvent<string>) => {
+  w.onmessage = (e) => {
     const text = e.data
     if (text[0] !== '{') {
       // "id|message" from one device

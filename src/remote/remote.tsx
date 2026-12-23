@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { DeckId } from '../engine/dsp/deckbank'
 import { FX, fmtDiv, fmtHz } from '../engine/dsp/fxdefs'
 import { rackBeats } from '../engine/dsp/rack'
@@ -319,13 +319,21 @@ export function Remote() {
     const v = localStorage.getItem(KEY)
     return list.find((x) => x[0] === v)?.[0] ?? (phone ? 'deck1' : 'board')
   })
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    setSlow(false)
+    const t = link === 'connecting' && setTimeout(() => setSlow(true), 12_000)
+    return () => void (t && clearTimeout(t))
+  }, [link])
   const go = (v: View) => {
     setView(v)
     localStorage.setItem(KEY, v)
   }
   const message = {
-    connecting: ['Connecting to the computer', 'Keep Crossfade open on it.'],
+    connecting: ['Connecting to the computer', slow ? 'This is taking long. Check that Crossfade is open on the computer with the link turned on, and that both are online.' : 'Keep Crossfade open on it.'],
     away: ['Lost the computer', 'This page reconnects by itself. Check that Crossfade is open there and that both are on the same Wi-Fi.'],
+    blocked: ['The network keeps the two apart', 'The computer was found, but it can not be reached directly. Put both on the same Wi-Fi, not a guest network, and turn off any VPN. This page keeps trying.'],
+    unable: ['This browser can not connect', 'It does not allow direct connections between devices (WebRTC). On an iPhone or iPad, Lockdown Mode switches them off.'],
     refused: ['This link is not valid any more', 'On the computer, choose "Use an iPad or phone" and scan the code again.'],
     old: ['The two are different versions', 'Restart Crossfade on the computer, then reload this page.'],
   }

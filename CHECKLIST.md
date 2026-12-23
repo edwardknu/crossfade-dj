@@ -29,17 +29,19 @@ Last updated 23 December 2026. "Tested" means an automated test measures the res
 - [x] **Layouts:** desktop, tablet and compact, at 12 screen sizes, from phone to full HD, with nothing cut off or overlapping. Tested.
 - [x] **Offline** after the first visit, on a trusted https address or localhost. Tested.
 - [x] **iPad or phone as the controls** while the computer plays: QR code, whole board on iPad, deck 1, mixer and deck 2 screens, several devices at once, knobs turned by swiping sideways, lets go of held buttons when a device drops out. Tested with simulated devices.
+- [x] **The same from the website, with nothing installed:** the two browsers connect directly, reconnect by themselves, and the relays they meet through see only encrypted notes. Tested with simulated devices, and by hand through the real relays.
 
 ## Partially implemented features
 
-- [ ] **Linked iPad or phone:** tested over this computer's own network address with simulated touch, **not yet on a real iPad or iPhone, or over real Wi-Fi.**
+- [ ] **Linked iPad or phone:** tested on one computer with simulated touch, **not yet on a real iPad or iPhone, or over real Wi-Fi.**
 - [ ] **iPad:** layout, touch, library and storage are tested at iPad sizes, and in Safari's engine where possible. **Sound has not been tried on a real iPad.** The Windows build of Safari's engine has no audio support, so it could not be tested here.
 - [ ] **USB interfaces and second sound devices:** built, but only the splitter-cable output has been measured. No hardware was available.
 - [ ] **Key detection:** on generated songs it was exact for 3 of 8. The other 5 came out as the relative major, which has the same Camelot number and still mixes well. Correct it under Edit info.
 
 ## Known limitations
 
-- A linked device's screen can go dark, because browsers only let secure (https) pages keep it on. Change Auto-Lock in its settings.
+- With your own copy, a linked device's screen can go dark, because browsers only let secure (https) pages keep it on. Change Auto-Lock in its settings.
+- On the website, linking an iPad or phone depends on free public relays to connect. Eight are used at once, so some may be down. Networks that keep devices apart (guest Wi-Fi, some offices, VPNs) block it.
 - Wi-Fi adds a small delay to a linked device, so fast scratching is less exact than on the computer.
 - Beatgrids assume a steady tempo. Live drumming or drifting old recordings will slip; the app warns when a beat was hard to follow.
 - Tempo detection was tested on generated music, not a large collection of commercial songs. Expect some to need halve or double.

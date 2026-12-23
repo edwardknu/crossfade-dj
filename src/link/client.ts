@@ -6,10 +6,11 @@ import { far, runHere, type Call } from '../state/actions'
 import { setEngine } from '../state/audio'
 import { calmly } from '../state/calm'
 import { get, patchDeck, set, type DeckState, type State } from '../state/store'
+import { BLOCKED, canConnect, direct, DirectDevice, type Line } from './direct'
 import { LINK_VERSION, unpackStatus, type Down, type Readings, type Sent, type Turn, type Up, type WavePart } from './protocol'
 
 /** The iPad's or phone's end of the link. */
-export type LinkState = 'connecting' | 'on' | 'away' | 'refused' | 'old'
+export type LinkState = 'connecting' | 'on' | 'away' | 'refused' | 'old' | 'blocked' | 'unable'
 
 const idle = (): DeckStatus => ({ loaded: false, playing: false, pos: 0, rate: 0, tempo: 1, loopOn: false, loopStart: 0, loopEnd: 0, scratching: false, slipPos: NaN, synced: false, phaseMs: NaN })
 
@@ -59,7 +60,7 @@ for (const fn of ['patchMixer', 'setTrim', 'setFilter', 'setFader', 'setEq', 'se
 /** Only the newest value matters. */
 const LATEST = new Set<string>(['setTrim', 'setFilter', 'setFader', 'setEq', 'setXf', 'setMacro', 'setTempo'])
 
-let ws: WebSocket | null = null
+let ws: Line | null = null
 let out: Sent[] = []
 let n = 0
 let lastSend = 0
@@ -163,6 +164,13 @@ const change = (s: LinkState) => {
   if (s === state) return
   state = s
   listeners.forEach((f) => f())
+  void stayAwake()
+}
+/** Only secure pages may keep the screen on, so this works on the website and not on a plain home-network address. */
+let awake: { released: boolean } | null = null
+async function stayAwake() {
+  if (state !== 'on' || document.visibilityState !== 'visible' || (awake && !awake.released)) return
+  awake = (await navigator.wakeLock?.request('screen').catch(() => null)) ?? null
 }
 export const linkState = { get: () => state, subscribe: (f: () => void) => (listeners.add(f), () => void listeners.delete(f)) }
 
@@ -178,12 +186,14 @@ export function startClient(given?: string) {
   connect(code)
   // A sleeping device or lost Wi-Fi often says nothing at all, so silence counts as gone.
   setInterval(() => ws?.readyState === 1 && state === 'on' && performance.now() - lastHeard > 2500 && ws.close(), 500)
+  for (const ev of ['visibilitychange', 'pointerup']) document.addEventListener(ev, () => void stayAwake())
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && (!ws || ws.readyState > 1) && state !== 'refused' && connect(code))
 }
 function connect(code: string) {
   if (!code) return change('refused')
+  if (direct() && !canConnect()) return change('unable')
   if (ws && ws.readyState <= 1) return
-  const w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/link`)
+  const w: Line = direct() ? new DirectDevice(code) : (new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/link`) as unknown as Line)
   ws = w
   w.onopen = () => {
     n = 0
@@ -208,7 +218,7 @@ function connect(code: string) {
     waiting = []
     if (e.code === 4001) return change('refused')
     if (state === 'old') return
-    change(state === 'connecting' ? 'connecting' : 'away')
+    change(e.code === BLOCKED || state === 'blocked' ? 'blocked' : state === 'connecting' ? 'connecting' : 'away')
     setTimeout(() => !ws && document.visibilityState === 'visible' && connect(code), 700)
   }
 }

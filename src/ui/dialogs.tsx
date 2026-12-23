@@ -8,6 +8,7 @@ import { addPracticeTracks, exportBackup, importBackup, refreshStorage, updateTr
 import { get, set, toast, useStore, type Settings } from '../state/store'
 import { Choice } from './controls'
 import { canLink, pickWithInput } from './files'
+import { onWebsite } from '../link/direct'
 import { startLink, stopLink } from '../link/host'
 import { Qr } from './qr'
 import { useWin } from './windows'
@@ -295,21 +296,8 @@ function KeySettings() {
 
 // ---- iPad and phone ----------------------------------------------------------------------------
 
-/** Devices are linked by the program that serves the app on your own computer. A website can't do that. */
-const onWebsite = () => !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-const LinkDialog = () => (onWebsite() ? <LinkNeedsDownload /> : <LinkHere />)
-
-function LinkNeedsDownload() {
-  return (
-    <Modal title="Use an iPad or phone">
-      <p>To use an iPad or phone as the board, Crossfade has to run on your own computer instead of this website. It is free.</p>
-      <p><a href="https://github.com/edwardknu/crossfade-dj#run-it-on-this-computer" target="_blank" rel="noreferrer">Get Crossfade for your computer</a></p>
-      <p className="dim">That copy starts with an empty library. To take your cues and playlists with you, use Export backup in Settings here and Restore backup there.</p>
-    </Modal>
-  )
-}
-
-function LinkHere() {
+function LinkDialog() {
+  const web = onWebsite()
   const l = useStore((s) => s.link)
   const [k, setK] = useState(0)
   useEffect(() => {
@@ -326,7 +314,7 @@ function LinkHere() {
           <div>
             <ol className="steps">
               <li>Put the iPad or phone on the same Wi-Fi or router as this computer.</li>
-              <li>Point its camera at the square and tap the link. You can also type <b className="linkurl">{url.replace('http://', '')}</b> in its browser.</li>
+              <li>Point its camera at the square and tap the link. You can also type <b className="linkurl">{url.replace(/^https?:\/\//, '')}</b> in its browser.</li>
               <li>Keep Crossfade open here. This computer plays the sound and holds your songs.</li>
             </ol>
             <p>{l.devices.length ? <><b>Connected:</b> {l.devices.map((d) => d.name).join(', ')}</> : 'Nothing connected yet.'}</p>
@@ -336,8 +324,12 @@ function LinkHere() {
       )}
       {l.state === 'on' && (
         <>
-          <p className="dim">If the page still doesn't open, Windows may be blocking it: when it asks about Node.js, choose Allow. To stop the screen going dark on an iPad or iPhone, open Settings, Display &amp; Brightness, Auto-Lock.</p>
-          <p className="dim">Anyone on your network who has this link can use your decks. A new code locks out devices you used before.</p>
+          {web ? (
+            <p className="dim">The two find each other through public relay servers, then talk to each other directly. Everything they send is encrypted, and your songs stay on this computer.</p>
+          ) : (
+            <p className="dim">If the page still doesn't open, Windows may be blocking it: when it asks about Node.js, choose Allow. To stop the screen going dark on an iPad or iPhone, open Settings, Display &amp; Brightness, Auto-Lock.</p>
+          )}
+          <p className="dim">Anyone {web ? '' : 'on your network '}who has this link can use your decks. A new code locks out devices you used before.</p>
           <div className="row">
             <button onClick={() => { stopLink(); close() }}>Turn off</button>
             <button onClick={() => startLink(true)}>Make a new code</button>
