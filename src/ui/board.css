@@ -123,3 +123,4 @@
   .hw-reach { position: absolute; inset: calc(var(--u) * -12); border-radius: 50%; }
 }
 .remote .board { min-height: 0; }
+.board.full .bl-mid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; }

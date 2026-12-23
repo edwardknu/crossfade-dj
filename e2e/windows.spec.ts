@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { beeps, open, state, status } from './helpers'
+import { addFiles, badLayout, beeps, loadDecks, open, state, status } from './helpers'
 
 test('board in one window, software in another, one session', async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -86,4 +86,30 @@ test('the board fits common screens and is what opens first on a big one', async
     expect.soft(bad, `${width}x${height}`).toEqual([])
     await page.screenshot({ path: `shots/board-${width}x${height}.png` })
   }
+})
+
+test('full screen on the board: more room, the music goes on, and it can be left both ways', async ({ page }) => {
+  await open(page)
+  await addFiles(page, [{ name: 'One.wav', buffer: beeps(120, 1000, 30) }])
+  await loadDecks(page, 'One')
+  await page.getByRole('button', { name: 'Board', exact: true }).click()
+  await page.evaluate(() => (window as any).dj.engine.send({ t: 'play', d: 0 }))
+  const isFull = () => page.evaluate(() => !!document.fullscreenElement)
+  const width = () => page.locator('.hw').evaluate((e) => e.getBoundingClientRect().width)
+  const before = await width()
+  await page.getByRole('button', { name: 'Full screen', exact: true }).click()
+  await expect.poll(isFull).toBe(true)
+  await expect(page.getByRole('button', { name: 'Show software here' })).toHaveCount(0)
+  await expect.poll(width).toBeGreaterThan(before)
+  expect(await badLayout(page, false)).toEqual([])
+  await expect.poll(() => status(page, 0).then((s) => s.playing && s.pos > 0.2)).toBe(true)
+  await page.getByRole('button', { name: 'Exit full screen' }).click()
+  await expect.poll(isFull).toBe(false)
+  await expect.poll(width).toBe(before)
+  // Leaving with Escape goes around our button; the board has to notice.
+  await page.getByRole('button', { name: 'Full screen', exact: true }).click()
+  await expect.poll(isFull).toBe(true)
+  await page.evaluate(() => document.exitFullscreen())
+  await expect(page.getByRole('button', { name: 'Show software here' })).toBeVisible()
+  expect((await status(page, 0)).playing).toBe(true)
 })

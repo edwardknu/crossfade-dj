@@ -370,6 +370,7 @@ function Help() {
       <h3>The board</h3>
       <dl>
         <dt>Two screens</dt><dd>On the board, choose Open software in a new window and drag that window to the other screen. Closing it does not stop the music.</dd>
+        <dt>Full screen</dt><dd>The button above the board makes it as big as the screen allows. Press Escape to leave. On an iPad, the button is at the top right.</dd>
         <dt>iPad or phone</dt><dd>Choose Use an iPad or phone, then scan the square with its camera. Both hands can then work the board while the songs and sound stay on this computer.</dd>
         <dt>Turning knobs by touch</dt><dd>Touch a knob and swipe right to turn it up, left to turn it down. Tap it twice to put it back.</dd>
         <dt>SHIFT</dt><dd>Hold Shift on the keyboard, or click SHIFT once, then press a button to use the function on its white plate.</dd>

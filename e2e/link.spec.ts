@@ -308,3 +308,21 @@ test('how long a touch takes to arrive', async ({ page, browser }) => {
   console.log(`touch to computer: median ${ms[10]} ms, slowest ${ms[19]} ms (no Wi-Fi in between)`)
   expect(ms[10]).toBeLessThan(25)
 })
+
+test('full screen on an iPad keeps the link and the tabs; where it is not allowed there is no button', async ({ page, browser }) => {
+  const url = await start(page, false)
+  const { page: p } = await device(browser, url, 'ipad')
+  await connected(p)
+  await p.getByRole('button', { name: 'Full screen', exact: true }).tap()
+  await expect.poll(() => p.evaluate(() => !!document.fullscreenElement)).toBe(true)
+  await tab(p, 'Mixer')
+  await p.getByRole('button', { name: 'Headphones, deck 1' }).tap()
+  await expect.poll(() => state(page, 's.mixer.cue[0]')).toBe(true)
+  await p.getByRole('button', { name: 'Exit full screen' }).tap()
+  await expect.poll(() => p.evaluate(() => !!document.fullscreenElement)).toBe(false)
+  // As on an iPhone.
+  await p.addInitScript(() => { for (const k of ['requestFullscreen', 'webkitRequestFullscreen', 'webkitRequestFullScreen']) delete (Element.prototype as any)[k] })
+  await p.reload()
+  await connected(p)
+  await expect(p.getByRole('button', { name: /full screen/i })).toHaveCount(0)
+})

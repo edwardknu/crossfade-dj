@@ -10,6 +10,7 @@ import { get, PAD_MODES, set, useStore, type PadMode } from '../state/store'
 import { Btn, useDrag } from './controls'
 import { clock, DropDeck, keyText, Live } from './deck'
 import { useJog } from './jog'
+import { useFullscreen } from './fullscreen'
 import { useCanvas, useFrame } from './raf'
 import { shiftDown, shiftKey, shiftSpent, shiftUp } from './shift'
 import { closeSecond, openSecond, secondWindow, useWin } from './windows'
@@ -651,8 +652,11 @@ export function Board({ remote = false }: { remote?: boolean }) {
     }
   }, [win])
   const touch = win.matchMedia('(pointer: coarse)').matches
+  const full = useFullscreen()
+  // In full screen the board gets the room: the buttons about windows wait until you leave it.
+  const windows = main && !full.on
   return (
-    <div className="board">
+    <div className={`board ${full.on ? 'full' : ''}`}>
       <header className="boardline">
         <DeckLine d={0} />
         <div className="bl-mid">
@@ -663,11 +667,12 @@ export function Board({ remote = false }: { remote?: boolean }) {
                 {monitor === 'cue' ? 'Hearing headphones' : 'Hearing mix'}
               </Btn>
             )}
-            {main && !popup && !touch && <button className="bl-open" onClick={() => openSecond('Crossfade software')}>Open software in a new window</button>}
-            {main && !popup && <button onClick={() => set({ screen: 'software' })}>Show software here</button>}
-            {main && popup && <button onClick={() => secondWindow()?.focus()}>Go to software window</button>}
-            {main && popup && <button onClick={closeSecond}>Close it</button>}
-            {!remote && !touch && <button onClick={() => set({ dialog: { kind: 'link' } })}>{linked ? `${linked} ${linked === 1 ? 'device' : 'devices'} connected` : 'Use an iPad or phone'}</button>}
+            {windows && !popup && !touch && <button className="bl-open" onClick={() => openSecond('Crossfade software')}>Open software in a new window</button>}
+            {windows && !popup && <button onClick={() => set({ screen: 'software' })}>Show software here</button>}
+            {windows && popup && <button onClick={() => secondWindow()?.focus()}>Go to software window</button>}
+            {windows && popup && <button onClick={closeSecond}>Close it</button>}
+            {!remote && !touch && !full.on && <button onClick={() => set({ dialog: { kind: 'link' } })}>{linked ? `${linked} ${linked === 1 ? 'device' : 'devices'} connected` : 'Use an iPad or phone'}</button>}
+            {!remote && full.can && <button onClick={full.toggle}>{full.on ? 'Exit full screen' : 'Full screen'}</button>}
           </div>
         </div>
         <DeckLine d={1} />

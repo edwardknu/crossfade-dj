@@ -6,6 +6,8 @@
 .rnav { flex: none; display: flex; height: 40px; background: var(--panel); }
 .rnav button { flex: 1; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--dim); font-weight: 650; font-size: 14px; touch-action: none; }
 .rnav button[aria-selected='true'] { color: var(--ink); background: var(--panel-2); border-color: var(--ink); }
+.rnav .rfull { flex: 0 0 52px; display: grid; place-items: center; }
+.rnav .rfull[aria-pressed='true'] { color: var(--ink); }
 .rview { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 .rview > section { flex: 1; min-height: 0; padding: 0 8px 8px; }
 .rmsg { position: absolute; inset: 40px 0 0; z-index: 5; display: grid; place-content: center; justify-items: center; text-align: center; gap: 8px; padding: 24px; background: rgba(12, 13, 14, .9); }

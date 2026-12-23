@@ -13,6 +13,7 @@ import { clock, keyText, Live } from '../ui/deck'
 import { Jog } from '../ui/jog'
 import { Meter } from '../ui/mixer'
 import { usePadFace } from '../ui/pads'
+import { useFullscreen } from '../ui/fullscreen'
 import { useFrame } from '../ui/raf'
 import { shiftDown, shiftSpent, shiftUp } from '../ui/shift'
 import { Overview, ScrollWave } from '../ui/wave'
@@ -312,6 +313,7 @@ const KEY = 'crossfade-dj.view'
 export function Remote() {
   const link = useSyncExternalStore(linkState.subscribe, linkState.get)
   const phone = isPhone()
+  const full = useFullscreen()
   const locked = useStore((s) => s.audio === 'locked')
   const toasts = useStore((s) => s.toasts)
   const list = phone ? VIEWS.slice(1) : VIEWS
@@ -341,6 +343,7 @@ export function Remote() {
     <div className="app remote">
       <nav className="rnav" role="tablist">
         {list.map(([v, name]) => <button key={v} role="tab" aria-selected={v === view} onPointerDown={() => go(v)} onClick={() => go(v)}>{name}</button>)}
+        {full.can && <button className="rfull" aria-label={full.on ? 'Exit full screen' : 'Full screen'} aria-pressed={full.on} onClick={full.toggle}><Icon d={ICONS.full} size={18} /></button>}
       </nav>
       <main className="rview" inert={link !== 'on'}>
         {view === 'board' ? <Board remote /> : view === 'mixer' ? <MixerView /> : <DeckView key={view} d={view === 'deck1' ? 0 : 1} />}

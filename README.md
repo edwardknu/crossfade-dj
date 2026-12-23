@@ -34,7 +34,7 @@ Open the address it prints. Choose **Use practice tracks**, then **?** at the to
 
 ## The board and the software
 
-On a large enough window Crossfade opens on the board, a working drawing of the Hercules DJControl Inpulse 300 MK2. **Open software in a new window** puts the waveforms, library and everything else in a second window for another screen. **Show software here** switches the same window instead, and **Board** switches back. Keep the first window open: it plays the sound.
+On a large enough window Crossfade opens on the board, a working drawing of the Hercules DJControl Inpulse 300 MK2. **Open software in a new window** puts the waveforms, library and everything else in a second window for another screen. **Show software here** switches the same window instead, and **Board** switches back. Keep the first window open: it plays the sound. **Full screen** makes the board as big as the screen allows, and Escape leaves it.
 
 On a computer the software window is arranged like DJUCED, the program that comes with the board: menu bar, two effect racks, waveforms, decks with the mixer between them, and the browser. The menu at the top left has five layouts (horizontal, vertical, with samplers, browser, prepare), and **FX** and **MIXER** show or hide those parts. Drag the bar under the waveforms to resize them. Not included: stems, streaming services, four decks, automatic mixing and video.
 
@@ -66,6 +66,7 @@ If it does not work:
 - **"The network keeps the two apart":** put both on the same Wi-Fi, not a guest network, and turn off any VPN.
 - **The page doesn't open (own copy):** when Windows asks about Node.js, choose Allow. If the computer has several addresses, press **Try another address**. Guest Wi-Fi often keeps devices apart, so use the normal one.
 - **The screen goes dark:** on the device, open Settings, Display & Brightness, Auto-Lock.
+- **Safari's bars are in the way:** use the full screen button at the top right on an iPad. iPhones don't allow it for web pages.
 - **It says it lost the computer:** it reconnects by itself. Anything held down is let go; the music goes on.
 
 Anyone who has the link can use your decks; for your own copy they also have to be on your network. **Make a new code** locks out devices used before, and **Turn off** closes the link. The rest of the app is not reachable from the network.

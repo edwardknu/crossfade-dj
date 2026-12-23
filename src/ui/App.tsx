@@ -13,6 +13,7 @@ import { filesFrom } from './files'
 import { Library } from './library'
 import { Crossfader, Mixer } from './mixer'
 import { EffectsPanel, FxQuick, PadsBoth, RecordingsPanel, SamplerPanel } from './panels'
+import { useFullscreen } from './fullscreen'
 import { useFrame } from './raf'
 import { Studio, StudioTop } from './studio'
 import { ScrollWave } from './wave'
@@ -43,11 +44,10 @@ function TopBar({ wide }: { wide?: boolean }) {
   const linked = useStore((s) => s.link.devices.length)
   const time = useRef<HTMLSpanElement>(null)
   const win = useWin()
-  const document = win.document
+  const full = useFullscreen()
   useFrame(() => {
     if (time.current && engine) time.current.textContent = rec === 'idle' ? '' : clock(engine.recorder?.seconds ?? 0)
   })
-  const full = () => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}))
   const record = (
     <div className="rec">
       <Btn className={rec === 'recording' ? 'live' : ''} lit={rec !== 'idle'} color="#e5484d" hint="Record the master output" label={rec === 'idle' ? 'Record' : 'Stop recording'} onUp={() => void A.toggleRecord()}>
@@ -60,7 +60,7 @@ function TopBar({ wide }: { wide?: boolean }) {
   const board = win === window && <Btn hint="Show the Inpulse 300 MK2 board here. You can open this software in its own window from there." onUp={() => set({ screen: 'board' })}>Board</Btn>
   const tools = (
     <>
-      {'requestFullscreen' in document.documentElement && <Btn className="icon" label="Full screen" hint="Full screen" onUp={full}><Icon d={ICONS.full} /></Btn>}
+      {full.can && <Btn className="icon" lit={full.on} label={full.on ? 'Exit full screen' : 'Full screen'} hint={full.on ? 'Exit full screen' : 'Full screen'} onUp={full.toggle}><Icon d={ICONS.full} /></Btn>}
       {!matchMedia('(pointer: coarse)').matches && <Btn className="icon" lit={linked > 0} label="Use an iPad or phone" hint={linked ? `${linked} connected` : 'Use an iPad or phone as the board'} onUp={() => set({ dialog: { kind: 'link' } })}><Icon d="M4 4h11v16H4zM8 17.5h3M18 8h3v12h-6" /></Btn>}
       <Btn className="icon" label="Help" hint="Help and first-mix guide" onUp={() => set({ dialog: { kind: 'help' } })}><Icon d={ICONS.help} /></Btn>
       <Btn className="icon" label="Settings" hint="Settings" onUp={() => set({ dialog: { kind: 'settings' } })}><Icon d={ICONS.gear} /></Btn>
