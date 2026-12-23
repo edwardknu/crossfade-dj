@@ -295,7 +295,21 @@ function KeySettings() {
 
 // ---- iPad and phone ----------------------------------------------------------------------------
 
-function LinkDialog() {
+/** Devices are linked by the program that serves the app on your own computer. A website can't do that. */
+const onWebsite = () => !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+const LinkDialog = () => (onWebsite() ? <LinkNeedsDownload /> : <LinkHere />)
+
+function LinkNeedsDownload() {
+  return (
+    <Modal title="Use an iPad or phone">
+      <p>To use an iPad or phone as the board, Crossfade has to run on your own computer instead of this website. It is free.</p>
+      <p><a href="https://github.com/edwardknu/crossfade-dj#run-it-on-this-computer" target="_blank" rel="noreferrer">Get Crossfade for your computer</a></p>
+      <p className="dim">That copy starts with an empty library. To take your cues and playlists with you, use Export backup in Settings here and Restore backup there.</p>
+    </Modal>
+  )
+}
+
+function LinkHere() {
   const l = useStore((s) => s.link)
   const [k, setK] = useState(0)
   useEffect(() => {

@@ -308,3 +308,10 @@ test('how long a touch takes to arrive', async ({ page, browser }) => {
   console.log(`touch to computer: median ${ms[10]} ms, slowest ${ms[19]} ms (no Wi-Fi in between)`)
   expect(ms[10]).toBeLessThan(25)
 })
+
+test('on a website, the iPad button says where to get the version that can do it', async ({ page }) => {
+  await page.goto('http://site.localhost:4178/?view=software')
+  await page.getByRole('button', { name: 'Use an iPad or phone' }).click()
+  await expect(page.getByRole('link', { name: 'Get Crossfade for your computer' })).toHaveAttribute('href', /github\.com/)
+  await expect(page.locator('.qr, .warn')).toHaveCount(0)
+})

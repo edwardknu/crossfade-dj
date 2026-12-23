@@ -2,6 +2,8 @@
 
 A two-deck DJ practice setup that runs in the browser. Load your own songs, mix them on a working drawing of a real DJ board, and use an iPad or phone as the controls. Music stays on your device: there is no account, cloud or subscription.
 
+**[Open Crossfade in your browser](https://edwardknu.github.io/crossfade-dj/)**, nothing to install. Your songs stay in your own browser and are never uploaded. Using an iPad or phone as the controls needs the copy [on your own computer](#run-it-on-this-computer).
+
 ![The board](docs/board.png)
 
 ![The software window](docs/software.png)
